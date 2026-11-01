@@ -1,0 +1,26 @@
+# Firebase configuration (stored in GitHub Actions Secrets for CI)
+GoogleService-Info.plist
+
+# Agent & style guide files
+.agents/
+.agent/
+.gemini/
+.claude/
+.cursor/
+skills-main/
+
+# macOS / Xcode
+.DS_Store
+*.xcworkspace/xcuserdata/
+*.xcuserdatad/
+xcuserdata/
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
