@@ -313,10 +313,16 @@ public struct DashboardView: View {
             Button {
                 isShowingCreateSheet = true
             } label: {
-                Label("Seal Your First Capsule", systemImage: "plus")
+                HStack(spacing: 8) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 16, weight: .bold))
+                    Text("Seal Your First Capsule")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.9)
+                }
             }
             .tactilePrimary(cornerRadius: 14)
-            .frame(width: 240)
+            .padding(.horizontal, 44)
             .padding(.top, 8)
             
             Spacer()
