@@ -1,0 +1,114 @@
+name: Build iOS App (TimeCapsule)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build & Package IPA
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Restore Firebase Config (GoogleService-Info.plist)
+        env:
+          GOOGLE_SERVICE_INFO_PLIST_BASE64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
+        run: |
+          if [ -n "$GOOGLE_SERVICE_INFO_PLIST_BASE64" ]; then
+            echo "$GOOGLE_SERVICE_INFO_PLIST_BASE64" | base64 --decode > TimeCapsule/Resources/GoogleService-Info.plist
+            echo "Restored GoogleService-Info.plist from GitHub Actions Secret."
+          else
+            cp TimeCapsule/Resources/GoogleService-Info.plist.example TimeCapsule/Resources/GoogleService-Info.plist
+            echo "Warning: GOOGLE_SERVICE_INFO_PLIST_BASE64 secret not set; using placeholder template."
+          fi
+
+      - name: Select Xcode Version
+        run: |
+          echo "Available Xcode versions:"
+          ls -d /Applications/Xcode* || true
+          if [ -d "/Applications/Xcode_16.0.app" ]; then
+            sudo xcode-select -s /Applications/Xcode_16.0.app
+          elif [ -d "/Applications/Xcode_15.4.app" ]; then
+            sudo xcode-select -s /Applications/Xcode_15.4.app
+          fi
+          xcodebuild -version
+
+      - name: Cache Swift Package Manager Dependencies
+        uses: actions/cache@v4
+        with:
+          path: build/SourcePackages
+          key: ${{ runner.os }}-spm-${{ hashFiles('TimeCapsule.xcodeproj/project.pbxproj') }}
+          restore-keys: |
+            ${{ runner.os }}-spm-
+
+      - name: Build iOS Application (Unsigned)
+        run: |
+          mkdir -p build
+          echo "Listing Project Information:"
+          xcodebuild -list -project TimeCapsule.xcodeproj || true
+          
+          echo "Starting xcodebuild compilation..."
+          BUILD_STATUS=0
+          xcodebuild clean build \
+            -project TimeCapsule.xcodeproj \
+            -scheme TimeCapsule \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            -clonedSourcePackagesDirPath build/SourcePackages \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO > build/xcodebuild.log 2>&1 || BUILD_STATUS=$?
+          
+          echo "### Xcodebuild Log (Tail)" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          tail -n 500 build/xcodebuild.log >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          
+          echo "=== FULL XCODEBUILD OUTPUT ==="
+          cat build/xcodebuild.log
+          
+          if [ "$BUILD_STATUS" -ne 0 ]; then
+            echo "xcodebuild failed with exit code $BUILD_STATUS"
+            exit $BUILD_STATUS
+          fi
+
+      - name: Package Application into IPA
+        run: |
+          APP_PATH=$(find build/DerivedData -name "TimeCapsule.app" -type d | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "Error: TimeCapsule.app not found in build directory!"
+            exit 1
+          fi
+          echo "Found compiled app at: $APP_PATH"
+          
+          mkdir -p build/Payload
+          cp -r "$APP_PATH" build/Payload/
+          cd build
+          zip -r TimeCapsule.ipa Payload
+          echo "Packaged TimeCapsule.ipa successfully ($(du -h TimeCapsule.ipa | cut -f1))."
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TimeCapsule-iOS-App
+          path: build/TimeCapsule.ipa
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Upload Build Log on Failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Xcodebuild-Log
+          path: build/xcodebuild.log
+          retention-days: 7
+          if-no-files-found: ignore
+
