@@ -11,6 +11,7 @@
 [![SwiftUI](https://img.shields.io/badge/SwiftUI-Swift%205%2F6-D97736?style=for-the-badge&logo=swift&logoColor=white)](https://developer.apple.com/xcode/swiftui/)
 [![Firebase](https://img.shields.io/badge/Firebase-Auth%20%26%20Firestore-C79E47?style=for-the-badge&logo=firebase&logoColor=white)](https://firebase.google.com/)
 [![CI Build](https://github.com/AbirHasanArko/TimeCapsule/actions/workflows/ios-build.yml/badge.svg)](https://github.com/AbirHasanArko/TimeCapsule/actions/workflows/ios-build.yml)
+[![Medium Article](https://img.shields.io/badge/Medium-Read%20the%20Story-12100E?style=for-the-badge&logo=medium&logoColor=white)](https://medium.com/@abirhasanarko2004/how-i-built-compiled-and-tested-a-native-swiftui-ios-app-on-windows-without-a-mac-534d0562c227)
 
 </div>
 
@@ -140,7 +141,7 @@ TimeCapsule/
 
 ![The Zero-Mac iOS Development Pipeline](docs/assets/zero-mac-pipeline.jpg)
 
-You can compile and run **TimeCapsule** on a physical iPhone directly from **Windows** without owning a Mac or paying for an Apple Developer membership:
+You can compile and run **TimeCapsule** on a physical iPhone directly from **Windows** without owning a Mac or paying for an Apple Developer membership (read the full step-by-step walkthrough on [Medium](https://medium.com/@abirhasanarko2004/how-i-built-compiled-and-tested-a-native-swiftui-ios-app-on-windows-without-a-mac-534d0562c227)):
 
 1. **Automated Cloud Compilation (`.github/workflows/ios-build.yml`):**
    - Runs on GitHub's free `macos-latest` runner.
