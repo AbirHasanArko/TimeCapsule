@@ -30,19 +30,21 @@ public final class AuthViewModel: ObservableObject {
         }
         
         #if canImport(FirebaseAuth)
-        self.authStateHandle = Auth.auth().addStateDidChangeListener { [weak self] _, firebaseUser in
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                if let firebaseUser {
-                    self.currentUser = UserProfile(
-                        id: firebaseUser.uid,
-                        email: firebaseUser.email ?? "",
-                        displayName: firebaseUser.displayName
-                    )
-                    self.isAuthenticated = true
-                } else {
-                    self.currentUser = nil
-                    self.isAuthenticated = false
+        if authService is FirebaseAuthService {
+            self.authStateHandle = Auth.auth().addStateDidChangeListener { [weak self] _, firebaseUser in
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    if let firebaseUser {
+                        self.currentUser = UserProfile(
+                            id: firebaseUser.uid,
+                            email: firebaseUser.email ?? "",
+                            displayName: firebaseUser.displayName
+                        )
+                        self.isAuthenticated = true
+                    } else {
+                        self.currentUser = nil
+                        self.isAuthenticated = false
+                    }
                 }
             }
         }
@@ -58,16 +60,28 @@ public final class AuthViewModel: ObservableObject {
     }
     
     public var isValidForm: Bool {
-        let trimmedEmail = email.trimmingCharacters(in: .whitespaces)
+        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         return !trimmedEmail.isEmpty &&
             trimmedEmail.contains("@") &&
             trimmedEmail.contains(".") &&
             password.count >= 6
     }
     
+    /// Clears transient fields before presenting the registration sheet so Login state never leaks into Sign Up.
+    public func prepareForRegistration() {
+        password = ""
+        confirmPassword = ""
+        displayName = ""
+        errorMessage = nil
+        infoMessage = nil
+    }
+    
     public func signIn() async {
         infoMessage = nil
-        guard isValidForm else {
+        let cleanEmail = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let cleanPassword = password.replacingOccurrences(of: "\n", with: "")
+        
+        guard !cleanEmail.isEmpty, cleanEmail.contains("@"), cleanEmail.contains("."), cleanPassword.count >= 6 else {
             errorMessage = "Please enter a valid email address and a password of at least 6 characters."
             HapticFeedback.shared.error()
             return
@@ -77,7 +91,7 @@ public final class AuthViewModel: ObservableObject {
         errorMessage = nil
         
         do {
-            let user = try await authService.signIn(email: email, password: password)
+            let user = try await authService.signIn(email: cleanEmail, password: cleanPassword)
             self.currentUser = user
             self.isAuthenticated = true
             self.password = ""
@@ -92,13 +106,17 @@ public final class AuthViewModel: ObservableObject {
     
     public func signUp() async {
         infoMessage = nil
-        guard isValidForm else {
+        let cleanEmail = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let cleanPassword = password.replacingOccurrences(of: "\n", with: "")
+        let cleanConfirm = confirmPassword.replacingOccurrences(of: "\n", with: "")
+        
+        guard !cleanEmail.isEmpty, cleanEmail.contains("@"), cleanEmail.contains("."), cleanPassword.count >= 6 else {
             errorMessage = "Please enter a valid email address and a password of at least 6 characters."
             HapticFeedback.shared.error()
             return
         }
         
-        guard password == confirmPassword else {
+        guard cleanPassword == cleanConfirm else {
             errorMessage = "Passwords do not match. Please re-enter your password."
             HapticFeedback.shared.error()
             return
@@ -109,9 +127,9 @@ public final class AuthViewModel: ObservableObject {
         
         do {
             let user = try await authService.signUp(
-                email: email,
-                password: password,
-                displayName: displayName.isEmpty ? nil : displayName
+                email: cleanEmail,
+                password: cleanPassword,
+                displayName: displayName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : displayName
             )
             self.currentUser = user
             self.isAuthenticated = true
@@ -127,7 +145,7 @@ public final class AuthViewModel: ObservableObject {
     }
     
     public func sendPasswordReset() async {
-        let trimmedEmail = email.trimmingCharacters(in: .whitespaces)
+        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !trimmedEmail.isEmpty, trimmedEmail.contains("@") else {
             errorMessage = "Enter your email address above first to receive a password reset link."
             infoMessage = nil
@@ -168,4 +186,3 @@ public final class AuthViewModel: ObservableObject {
         }
     }
 }
-

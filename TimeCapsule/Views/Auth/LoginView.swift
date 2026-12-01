@@ -1,10 +1,16 @@
 import SwiftUI
 
-/// Production authentication screen with email/password sign-in, password reset, registration, and About sheet.
+/// Production authentication screen with email/password sign-in, password visibility toggle, password reset, registration, and About sheet.
 public struct LoginView: View {
     @ObservedObject var viewModel: AuthViewModel
     @State private var isShowingRegister: Bool = false
     @State private var isShowingAbout: Bool = false
+    @State private var isPasswordVisible: Bool = false
+    @FocusState private var focusedField: Field?
+    
+    private enum Field {
+        case email, password
+    }
     
     public init(viewModel: AuthViewModel) {
         self.viewModel = viewModel
@@ -50,8 +56,10 @@ public struct LoginView: View {
                             TextField("you@example.com", text: $viewModel.email)
                                 .font(Theme.Typography.subheadline)
                                 .keyboardType(.emailAddress)
+                                .textContentType(.emailAddress)
                                 .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
+                                .autocorrectionDisabled(true)
+                                .focused($focusedField, equals: .email)
                                 .padding(14)
                                 .cardSurface(cornerRadius: 12)
                         }
@@ -62,15 +70,38 @@ public struct LoginView: View {
                                 .fontWeight(.semibold)
                                 .foregroundColor(.secondary)
                             
-                            SecureField("At least 6 characters", text: $viewModel.password)
+                            HStack(spacing: 8) {
+                                Group {
+                                    if isPasswordVisible {
+                                        TextField("At least 6 characters", text: $viewModel.password)
+                                    } else {
+                                        SecureField("At least 6 characters", text: $viewModel.password)
+                                    }
+                                }
                                 .font(Theme.Typography.subheadline)
-                                .padding(14)
-                                .cardSurface(cornerRadius: 12)
+                                .textContentType(.password)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled(true)
+                                .focused($focusedField, equals: .password)
+                                
+                                Button {
+                                    isPasswordVisible.toggle()
+                                } label: {
+                                    Image(systemName: isPasswordVisible ? "eye.slash" : "eye")
+                                        .font(.system(size: 15))
+                                        .foregroundColor(.secondary)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(isPasswordVisible ? "Hide password" : "Show password")
+                            }
+                            .padding(14)
+                            .cardSurface(cornerRadius: 12)
                         }
                         
                         HStack {
                             Spacer()
                             Button("Forgot Password?") {
+                                focusedField = nil
                                 Task {
                                     await viewModel.sendPasswordReset()
                                 }
@@ -102,6 +133,7 @@ public struct LoginView: View {
                     // Actions
                     VStack(spacing: 12) {
                         Button {
+                            focusedField = nil
                             Task {
                                 await viewModel.signIn()
                             }
@@ -118,8 +150,8 @@ public struct LoginView: View {
                         .disabled(viewModel.isLoading)
                         
                         Button {
-                            viewModel.errorMessage = nil
-                            viewModel.infoMessage = nil
+                            focusedField = nil
+                            viewModel.prepareForRegistration()
                             isShowingRegister = true
                         } label: {
                             Text("Create an Account")
@@ -151,4 +183,3 @@ public struct LoginView: View {
         }
     }
 }
-

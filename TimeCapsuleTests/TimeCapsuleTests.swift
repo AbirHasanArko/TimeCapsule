@@ -177,5 +177,42 @@ struct TimeCapsuleTests {
         #expect(capsule.canBeDeleted()) // Archive/cleanup allowed
         #expect(!capsule.canBeUpdated()) // Cannot edit sealed historical document
     }
+    
+    @Test("AuthViewModel supports signUp -> signOut -> signIn with exact password verification")
+    @MainActor
+    func testAuthSignUpSignOutSignInFlow() async {
+        let authService = MockAuthService(autoLogin: false)
+        let vm = AuthViewModel(authService: authService)
+        
+        // 1. Register new account
+        vm.displayName = "Abir"
+        vm.email = "  Abir.Test@Example.com  "
+        vm.password = "Secret123!"
+        vm.confirmPassword = "Secret123!"
+        await vm.signUp()
+        
+        #expect(vm.isAuthenticated)
+        #expect(vm.currentUser?.email == "abir.test@example.com")
+        #expect(vm.errorMessage == nil)
+        
+        // 2. Sign out
+        vm.signOut()
+        #expect(!vm.isAuthenticated)
+        #expect(vm.currentUser == nil)
+        
+        // 3. Sign in with WRONG password must fail
+        vm.email = "abir.test@example.com"
+        vm.password = "WrongPass123"
+        await vm.signIn()
+        #expect(!vm.isAuthenticated)
+        #expect(vm.errorMessage != nil)
+        
+        // 4. Sign in with CORRECT password (different email casing/whitespace) must succeed
+        vm.email = "ABIR.TEST@example.com "
+        vm.password = "Secret123!"
+        await vm.signIn()
+        #expect(vm.isAuthenticated)
+        #expect(vm.currentUser?.email == "abir.test@example.com")
+        #expect(vm.errorMessage == nil)
+    }
 }
-

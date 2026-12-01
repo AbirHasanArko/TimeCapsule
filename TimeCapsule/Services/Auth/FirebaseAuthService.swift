@@ -17,11 +17,12 @@ public final class FirebaseAuthService: AuthServiceProtocol, @unchecked Sendable
     }
     
     public func signIn(email: String, password: String) async throws -> UserProfile {
+        let normalizedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         do {
-            let result = try await Auth.auth().signIn(withEmail: email.trimmingCharacters(in: .whitespaces), password: password)
+            let result = try await Auth.auth().signIn(withEmail: normalizedEmail, password: password)
             return UserProfile(
                 id: result.user.uid,
-                email: result.user.email ?? email,
+                email: result.user.email ?? normalizedEmail,
                 displayName: result.user.displayName
             )
         } catch {
@@ -30,16 +31,17 @@ public final class FirebaseAuthService: AuthServiceProtocol, @unchecked Sendable
     }
     
     public func signUp(email: String, password: String, displayName: String?) async throws -> UserProfile {
+        let normalizedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         do {
-            let result = try await Auth.auth().createUser(withEmail: email.trimmingCharacters(in: .whitespaces), password: password)
-            if let displayName = displayName?.trimmingCharacters(in: .whitespaces), !displayName.isEmpty {
+            let result = try await Auth.auth().createUser(withEmail: normalizedEmail, password: password)
+            if let displayName = displayName?.trimmingCharacters(in: .whitespacesAndNewlines), !displayName.isEmpty {
                 let changeRequest = result.user.createProfileChangeRequest()
                 changeRequest.displayName = displayName
                 try await changeRequest.commitChanges()
             }
             return UserProfile(
                 id: result.user.uid,
-                email: result.user.email ?? email,
+                email: result.user.email ?? normalizedEmail,
                 displayName: displayName
             )
         } catch {
@@ -48,8 +50,9 @@ public final class FirebaseAuthService: AuthServiceProtocol, @unchecked Sendable
     }
     
     public func sendPasswordReset(email: String) async throws {
+        let normalizedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         do {
-            try await Auth.auth().sendPasswordReset(withEmail: email.trimmingCharacters(in: .whitespaces))
+            try await Auth.auth().sendPasswordReset(withEmail: normalizedEmail)
         } catch {
             throw Self.mapError(error)
         }
@@ -116,4 +119,3 @@ public final class FirebaseAuthService: AuthServiceProtocol, @unchecked Sendable
     public func signOut() throws {}
 }
 #endif
-

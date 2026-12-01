@@ -4,6 +4,13 @@ import SwiftUI
 public struct RegisterView: View {
     @ObservedObject var viewModel: AuthViewModel
     @Environment(\.dismiss) private var dismiss
+    @State private var isPasswordVisible: Bool = false
+    @State private var isConfirmVisible: Bool = false
+    @FocusState private var focusedField: Field?
+    
+    private enum Field {
+        case displayName, email, password, confirmPassword
+    }
     
     public init(viewModel: AuthViewModel) {
         self.viewModel = viewModel
@@ -33,6 +40,8 @@ public struct RegisterView: View {
                             
                             TextField("Your name or pen name", text: $viewModel.displayName)
                                 .font(Theme.Typography.subheadline)
+                                .textContentType(.name)
+                                .focused($focusedField, equals: .displayName)
                                 .padding(14)
                                 .cardSurface(cornerRadius: 12)
                         }
@@ -46,8 +55,10 @@ public struct RegisterView: View {
                             TextField("you@example.com", text: $viewModel.email)
                                 .font(Theme.Typography.subheadline)
                                 .keyboardType(.emailAddress)
+                                .textContentType(.emailAddress)
                                 .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
+                                .autocorrectionDisabled(true)
+                                .focused($focusedField, equals: .email)
                                 .padding(14)
                                 .cardSurface(cornerRadius: 12)
                         }
@@ -58,10 +69,33 @@ public struct RegisterView: View {
                                 .fontWeight(.semibold)
                                 .foregroundColor(.secondary)
                             
-                            SecureField("At least 6 characters", text: $viewModel.password)
+                            HStack(spacing: 8) {
+                                Group {
+                                    if isPasswordVisible {
+                                        TextField("At least 6 characters", text: $viewModel.password)
+                                    } else {
+                                        SecureField("At least 6 characters", text: $viewModel.password)
+                                    }
+                                }
                                 .font(Theme.Typography.subheadline)
-                                .padding(14)
-                                .cardSurface(cornerRadius: 12)
+                                // Prevent iOS Strong Password AutoFill from silently overwriting the user's password
+                                .textContentType(.oneTimeCode)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled(true)
+                                .focused($focusedField, equals: .password)
+                                
+                                Button {
+                                    isPasswordVisible.toggle()
+                                } label: {
+                                    Image(systemName: isPasswordVisible ? "eye.slash" : "eye")
+                                        .font(.system(size: 15))
+                                        .foregroundColor(.secondary)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(isPasswordVisible ? "Hide password" : "Show password")
+                            }
+                            .padding(14)
+                            .cardSurface(cornerRadius: 12)
                         }
                         
                         VStack(alignment: .leading, spacing: 6) {
@@ -70,10 +104,32 @@ public struct RegisterView: View {
                                 .fontWeight(.semibold)
                                 .foregroundColor(.secondary)
                             
-                            SecureField("Re-enter your password", text: $viewModel.confirmPassword)
+                            HStack(spacing: 8) {
+                                Group {
+                                    if isConfirmVisible {
+                                        TextField("Re-enter your password", text: $viewModel.confirmPassword)
+                                    } else {
+                                        SecureField("Re-enter your password", text: $viewModel.confirmPassword)
+                                    }
+                                }
                                 .font(Theme.Typography.subheadline)
-                                .padding(14)
-                                .cardSurface(cornerRadius: 12)
+                                .textContentType(.oneTimeCode)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled(true)
+                                .focused($focusedField, equals: .confirmPassword)
+                                
+                                Button {
+                                    isConfirmVisible.toggle()
+                                } label: {
+                                    Image(systemName: isConfirmVisible ? "eye.slash" : "eye")
+                                        .font(.system(size: 15))
+                                        .foregroundColor(.secondary)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(isConfirmVisible ? "Hide confirmation password" : "Show confirmation password")
+                            }
+                            .padding(14)
+                            .cardSurface(cornerRadius: 12)
                         }
                         
                         if let error = viewModel.errorMessage {
@@ -86,6 +142,7 @@ public struct RegisterView: View {
                     .padding(.horizontal, 24)
                     
                     Button {
+                        focusedField = nil
                         Task {
                             await viewModel.signUp()
                             if viewModel.isAuthenticated {
@@ -113,6 +170,10 @@ public struct RegisterView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
+                        focusedField = nil
+                        viewModel.password = ""
+                        viewModel.confirmPassword = ""
+                        viewModel.errorMessage = nil
                         dismiss()
                     }
                     .foregroundColor(.secondary)
@@ -121,4 +182,3 @@ public struct RegisterView: View {
         }
     }
 }
-
