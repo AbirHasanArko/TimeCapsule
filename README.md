@@ -25,6 +25,64 @@ The project also includes a complete **Zero-Mac CI/CD pipeline**: every push to 
 
 ---
 
+## Screenshots
+
+<table align="center">
+  <tr>
+    <td align="center" width="25%">
+      <img src="screenshots/IMG_3330.PNG" alt="Vault Hub Dashboard" width="200" /><br />
+      <sub><b>Vault Hub (Unopened)</b><br />Live countdowns &amp; grace badges</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="screenshots/IMG_3323.PNG" alt="Capsule Creation Studio" width="200" /><br />
+      <sub><b>Capsule Creation Studio</b><br />Categories, prompts &amp; letter editor</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="screenshots/IMG_3324.PNG" alt="Time Lock &amp; Seal Picker" width="200" /><br />
+      <sub><b>Time Lock &amp; Physical Seals</b><br />Duration presets &amp; seal selector</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="screenshots/IMG_3327.PNG" alt="Dear Future Me Studio" width="200" /><br />
+      <sub><b>Dear Future Me Studio</b><br />Dedicated future-self letter writer</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="25%">
+      <img src="screenshots/IMG_3326.PNG" alt="Locked Capsule &amp; Grace Window" width="200" /><br />
+      <sub><b>Locked Vault &amp; Grace Window</b><br />Live 1-hour edit countdown &amp; timer</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="screenshots/IMG_3329.PNG" alt="Lock Screen Unlock Notification" width="200" /><br />
+      <sub><b>iOS Unlock Notification</b><br />Scheduled local alert at unlock time</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="screenshots/IMG_3331.PNG" alt="Ready to Unseal Detail" width="200" /><br />
+      <sub><b>Ready to Unseal</b><br />Ceremony trigger on unlock arrival</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="screenshots/IMG_3332.PNG" alt="Tactile Unsealing Ceremony" width="200" /><br />
+      <sub><b>Tactile Unsealing Ceremony</b><br />1.5s press-and-hold with haptics</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="25%">
+      <img src="screenshots/IMG_3333.PNG" alt="Unsealed Memory Reveal" width="200" /><br />
+      <sub><b>Unsealed Memory Reveal</b><br />Date comparison, photo &amp; serif letter</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="screenshots/IMG_3335.PNG" alt="Vault Archive" width="200" /><br />
+      <sub><b>Vault Archive</b><br />Permanently unsealed memories</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="screenshots/IMG_3328.PNG" alt="About TimeCapsule" width="200" /><br />
+      <sub><b>About TimeCapsule</b><br />Version metadata &amp; core pillars</sub>
+    </td>
+    <td align="center" width="25%"></td>
+  </tr>
+</table>
+
+---
+
 ## Core Features
 
 ### 1. Production Firebase Authentication
@@ -134,6 +192,24 @@ TimeCapsule/
     ├── SeedData/                     # categories.json, prompts.json
     └── GoogleService-Info.plist.example # Firebase iOS config template (actual plist gitignored)
 ```
+
+### Key Code Locations
+
+| Feature | Primary Files |
+| :--- | :--- |
+| **Firebase Auth & Session Sync** | [`FirebaseAuthService.swift`](TimeCapsule/Services/Auth/FirebaseAuthService.swift), [`AuthViewModel.swift`](TimeCapsule/ViewModels/AuthViewModel.swift), [`LoginView.swift`](TimeCapsule/Views/Auth/LoginView.swift), [`RegisterView.swift`](TimeCapsule/Views/Auth/RegisterView.swift) |
+| **Cloud Firestore CRUD & Rules** | [`FirestoreCapsuleService.swift`](TimeCapsule/Services/Storage/FirestoreCapsuleService.swift), [`firestore.rules`](firestore.rules) |
+| **Adaptive `< 700 KB` Photo Shrinker** | [`ImageCompressor.swift`](TimeCapsule/Services/Media/ImageCompressor.swift) |
+| **Photo Gallery (`PhotosPicker`)** | [`CreateCapsuleView.swift`](TimeCapsule/Views/Create/CreateCapsuleView.swift), [`FutureSelfLetterView.swift`](TimeCapsule/Views/Create/FutureSelfLetterView.swift), [`EditCapsuleView.swift`](TimeCapsule/Views/Create/EditCapsuleView.swift) |
+| **1-Hour Grace Window & Long-Press CRUD** | [`Capsule.swift`](TimeCapsule/Models/Capsule.swift), [`DashboardView.swift`](TimeCapsule/Views/Dashboard/DashboardView.swift), [`CapsuleDetailView.swift`](TimeCapsule/Views/Ceremony/CapsuleDetailView.swift) |
+| **Tactile Unsealing Ceremony & Haptics** | [`UnsealingCeremonyView.swift`](TimeCapsule/Views/Ceremony/UnsealingCeremonyView.swift), [`HapticFeedback.swift`](TimeCapsule/Design/HapticFeedback.swift), [`TactileButton.swift`](TimeCapsule/Views/Components/TactileButton.swift) |
+| **Local Unlock Notifications** | [`NotificationManager.swift`](TimeCapsule/Services/Notification/NotificationManager.swift), [`TimeCapsuleApp.swift`](TimeCapsule/App/TimeCapsuleApp.swift) |
+| **Design System & Typography** | [`Theme.swift`](TimeCapsule/Design/Theme.swift) |
+
+### Design System & Testing
+- **Adaptive Palette ([`Theme.swift`](TimeCapsule/Design/Theme.swift)):** Warm parchment light mode & obsidian dark mode (`#0F0F12`) paired with terracotta (`#D97736`), antique gold (`#C79E47`), crimson wax (`#B83833`), and emerald (`#2E9E69`) accents.
+- **Typography:** Editorial serif (`Font.system(..., design: .serif)`) for titles and letters, system sans for controls, and `.monospacedDigit()` for jitter-free countdowns.
+- **Unit Tests ([`TimeCapsuleTests.swift`](TimeCapsuleTests/TimeCapsuleTests.swift)):** Swift Testing suite verifying time-lock transitions, countdown breakdown math, 1-hour grace window guards, JSON seed loading, and `signUp -> signOut -> signIn` password verification.
 
 ---
 
