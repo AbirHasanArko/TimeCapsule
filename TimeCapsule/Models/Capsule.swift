@@ -14,6 +14,12 @@ public struct Capsule: Identifiable, Codable, Sendable, Equatable {
     public var isOpened: Bool
     public var openedAt: Date?
     public var sealType: SealType
+    public var isFavorite: Bool?
+    
+    /// Convenience accessor treating missing/nil `isFavorite` on older Firestore documents as `false`
+    public var isPinned: Bool {
+        isFavorite ?? false
+    }
     
     /// Default grace period (1 hour) during which updates or cancellations are allowed
     public static let defaultGracePeriodDuration: TimeInterval = 3600 // 60 minutes
@@ -30,7 +36,8 @@ public struct Capsule: Identifiable, Codable, Sendable, Equatable {
         unlockDate: Date,
         isOpened: Bool = false,
         openedAt: Date? = nil,
-        sealType: SealType = .waxSeal
+        sealType: SealType = .waxSeal,
+        isFavorite: Bool? = nil
     ) {
         self.id = id
         self.userId = userId
@@ -44,6 +51,7 @@ public struct Capsule: Identifiable, Codable, Sendable, Equatable {
         self.isOpened = isOpened
         self.openedAt = openedAt
         self.sealType = sealType
+        self.isFavorite = isFavorite
     }
     
     /// Computes dynamic status at any reference timestamp
@@ -134,4 +142,3 @@ public enum SealType: String, Codable, Sendable, CaseIterable, Identifiable {
         }
     }
 }
-

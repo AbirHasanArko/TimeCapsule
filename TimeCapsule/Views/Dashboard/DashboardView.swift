@@ -154,6 +154,11 @@ public struct DashboardView: View {
                             Task {
                                 await viewModel.deleteCapsule(liveCapsule)
                             }
+                        },
+                        onToggleFavorite: {
+                            Task {
+                                await viewModel.toggleFavorite(liveCapsule)
+                            }
                         }
                     )
                 }
@@ -256,6 +261,18 @@ public struct DashboardView: View {
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
+                        // [FAVORITES_FEATURE] Uncomment to add Pin/Unpin to long-press menu
+                        // Button {
+                        //     Task {
+                        //         await viewModel.toggleFavorite(capsule)
+                        //     }
+                        // } label: {
+                        //     Label(
+                        //         capsule.isPinned ? "Remove from Favorites" : "Pin to Favorites",
+                        //         systemImage: capsule.isPinned ? "star.slash" : "star"
+                        //     )
+                        // }
+                        
                         if capsule.canBeUpdated(at: viewModel.referenceDate) {
                             Button {
                                 editingCapsule = capsule
@@ -366,6 +383,8 @@ public struct DashboardView: View {
         case .ready: return viewModel.readyCount
         case .locked: return viewModel.lockedCount
         case .archive: return viewModel.openedCount
+        // [FAVORITES_FEATURE]
+        // case .favorites: return viewModel.favoritesCount
         }
     }
     
@@ -375,6 +394,8 @@ public struct DashboardView: View {
         case .ready: return "No Capsules Ready to Open"
         case .locked: return "No Locked Capsules"
         case .archive: return "No Archived Memories Yet"
+        // [FAVORITES_FEATURE]
+        // case .favorites: return "No Favorite Capsules Yet"
         }
     }
     
@@ -388,6 +409,9 @@ public struct DashboardView: View {
             return "Seal a new memory and choose a future unlock date."
         case .archive:
             return "Capsules that you have unsealed will be permanently archived here and in your Timeline."
+        // [FAVORITES_FEATURE]
+        // case .favorites:
+        //     return "Tap the star icon on any capsule to pin your most meaningful memories here."
         }
     }
 }

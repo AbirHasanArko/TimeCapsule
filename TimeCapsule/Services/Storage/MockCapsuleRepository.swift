@@ -60,6 +60,14 @@ public actor MockCapsuleRepository: CapsuleRepositoryProtocol {
         persistIfNeeded()
     }
     
+    public func toggleFavorite(capsuleId: String, isFavorite: Bool) async throws {
+        guard let index = capsules.firstIndex(where: { $0.id == capsuleId }) else {
+            throw NSError(domain: "TimeCapsule", code: 404, userInfo: [NSLocalizedDescriptionKey: "Capsule not found"])
+        }
+        capsules[index].isFavorite = isFavorite
+        persistIfNeeded()
+    }
+
     public func deleteCapsule(capsuleId: String) async throws {
         capsules.removeAll { $0.id == capsuleId }
         persistIfNeeded()

@@ -6,6 +6,8 @@ public enum CapsuleFilter: String, CaseIterable, Identifiable {
     case ready = "Ready to Open"
     case locked = "Locked"
     case archive = "Archive"
+    // [FAVORITES_FEATURE] Uncomment to enable Favorites tab
+    // case favorites = "Favorites"
     
     public var id: String { rawValue }
 }
@@ -78,7 +80,7 @@ public final class DashboardViewModel: ObservableObject {
     }
     
     public var filteredCapsules: [Capsule] {
-        capsules.filter { capsule in
+        let filtered = capsules.filter { capsule in
             // Filter by category if selected
             if let categoryId = selectedCategoryId, capsule.categoryId != categoryId {
                 return false
@@ -105,8 +107,20 @@ public final class DashboardViewModel: ObservableObject {
                 return status.isLocked
             case .archive:
                 return status.isOpened
+            // [FAVORITES_FEATURE] Uncomment to filter Favorites
+            // case .favorites:
+            //     return capsule.isPinned
             }
         }
+        
+        // [FAVORITES_FEATURE] Uncomment to float pinned capsules to the top (and comment out the return filtered line below)
+        // return filtered.sorted { lhs, rhs in
+        //     if lhs.isPinned != rhs.isPinned {
+        //         return lhs.isPinned
+        //     }
+        //     return lhs.createdAt > rhs.createdAt
+        // }
+        return filtered
     }
     
     public var unopenedCount: Int {
@@ -123,6 +137,34 @@ public final class DashboardViewModel: ObservableObject {
     
     public var openedCount: Int {
         capsules.filter { $0.status(at: referenceDate).isOpened }.count
+    }
+    
+    public var favoritesCount: Int {
+        capsules.filter { $0.isPinned }.count
+    }
+    
+    public func toggleFavorite(_ capsule: Capsule) async {
+        let newValue = !capsule.isPinned
+        HapticFeedback.shared.selectionChanged()
+        
+        if let index = capsules.firstIndex(where: { $0.id == capsule.id }) {
+            withAnimation(Theme.AnimationCurve.gestureSpring) {
+                capsules[index].isFavorite = newValue
+            }
+        }
+        
+        do {
+            try await repository.toggleFavorite(capsuleId: capsule.id, isFavorite: newValue)
+        } catch {
+            // Revert optimistic UI update if persistence fails
+            if let index = capsules.firstIndex(where: { $0.id == capsule.id }) {
+                withAnimation(Theme.AnimationCurve.gestureSpring) {
+                    capsules[index].isFavorite = !newValue
+                }
+            }
+            self.errorMessage = error.localizedDescription
+            HapticFeedback.shared.error()
+        }
     }
     
     public func deleteCapsule(_ capsule: Capsule) async {
@@ -181,4 +223,3 @@ public final class DashboardViewModel: ObservableObject {
         }
     }
 }
-

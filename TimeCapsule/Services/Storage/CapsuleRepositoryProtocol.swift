@@ -6,6 +6,6 @@ public protocol CapsuleRepositoryProtocol: Sendable {
     func saveCapsule(_ capsule: Capsule) async throws
     func updateCapsule(_ capsule: Capsule) async throws
     func markCapsuleAsOpened(capsuleId: String, openedAt: Date) async throws
+    func toggleFavorite(capsuleId: String, isFavorite: Bool) async throws
     func deleteCapsule(capsuleId: String) async throws
 }
-

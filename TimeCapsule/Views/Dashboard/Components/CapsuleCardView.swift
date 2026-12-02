@@ -29,6 +29,13 @@ public struct CapsuleCardView: View {
                         .font(Theme.Typography.caption)
                         .fontWeight(.medium)
                         .foregroundColor(.secondary)
+                    
+                    // [FAVORITES_FEATURE] Uncomment to show gold star badge on pinned cards
+                    // if capsule.isPinned {
+                    //     Image(systemName: "star.fill")
+                    //         .font(.system(size: 11, weight: .semibold))
+                    //         .foregroundColor(Theme.Colors.antiqueGold)
+                    // }
                 }
                 
                 Spacer()
@@ -97,4 +104,3 @@ public struct CapsuleCardView: View {
         .cardSurface()
     }
 }
-

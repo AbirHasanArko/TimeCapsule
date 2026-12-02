@@ -9,6 +9,7 @@ public struct CapsuleDetailView: View {
     let onMarkOpened: () -> Void
     var onUpdate: ((Capsule) -> Void)? = nil
     var onDelete: (() -> Void)? = nil
+    var onToggleFavorite: (() -> Void)? = nil
     
     @Environment(\.dismiss) private var dismiss
     @State private var isShowingCeremony: Bool = false
@@ -21,13 +22,15 @@ public struct CapsuleDetailView: View {
         referenceDate: Date,
         onMarkOpened: @escaping () -> Void,
         onUpdate: ((Capsule) -> Void)? = nil,
-        onDelete: (() -> Void)? = nil
+        onDelete: (() -> Void)? = nil,
+        onToggleFavorite: (() -> Void)? = nil
     ) {
         self.capsule = capsule
         self.referenceDate = referenceDate
         self.onMarkOpened = onMarkOpened
         self.onUpdate = onUpdate
         self.onDelete = onDelete
+        self.onToggleFavorite = onToggleFavorite
     }
     
     private var status: TimeLockStatus {
@@ -113,6 +116,17 @@ public struct CapsuleDetailView: View {
         .background(Theme.Colors.adaptiveBackground.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            // [FAVORITES_FEATURE] Uncomment to show star button in detail toolbar
+            // ToolbarItem(placement: .topBarTrailing) {
+            //     Button {
+            //         onToggleFavorite?()
+            //     } label: {
+            //         Image(systemName: capsule.isPinned ? "star.fill" : "star")
+            //             .font(.system(size: 16, weight: .semibold))
+            //             .foregroundColor(capsule.isPinned ? Theme.Colors.antiqueGold : .secondary)
+            //     }
+            // }
+            
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     if isGraceWindowActive {

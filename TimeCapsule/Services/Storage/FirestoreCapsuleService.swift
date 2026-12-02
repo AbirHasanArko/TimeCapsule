@@ -56,6 +56,12 @@ public final class FirestoreCapsuleService: CapsuleRepositoryProtocol, @unchecke
         ])
     }
     
+    public func toggleFavorite(capsuleId: String, isFavorite: Bool) async throws {
+        try await db.collection(collectionName).document(capsuleId).updateData([
+            "isFavorite": isFavorite
+        ])
+    }
+    
     public func deleteCapsule(capsuleId: String) async throws {
         try await db.collection(collectionName).document(capsuleId).delete()
     }
@@ -87,7 +93,7 @@ public final class FirestoreCapsuleService: CapsuleRepositoryProtocol, @unchecke
     public func saveCapsule(_ capsule: Capsule) async throws {}
     public func updateCapsule(_ capsule: Capsule) async throws {}
     public func markCapsuleAsOpened(capsuleId: String, openedAt: Date) async throws {}
+    public func toggleFavorite(capsuleId: String, isFavorite: Bool) async throws {}
     public func deleteCapsule(capsuleId: String) async throws {}
 }
 #endif
-
